@@ -82,6 +82,3 @@ npm install
 - complete profile page and managment
 - complete organization CRUD operation and restore 
 
-## License
-
-This project is licensed under the MIT License.
