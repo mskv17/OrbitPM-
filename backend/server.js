@@ -54,4 +54,4 @@ async function startServer() {
     })
 }
 
-protector(startServer);
+startServer();
