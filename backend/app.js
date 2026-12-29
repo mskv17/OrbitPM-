@@ -5,7 +5,7 @@ import helmet from "helmet";
 import compression from "compression"
 import authRoutes from "./routes/authRoutes.js";
 import cors from "cors";
-import { configDotenv } from "dotenv";
+// import { configDotenv } from "dotenv";
 import { authMidleWare } from "./middleware/authmiddleware.js";
 import storageRoutes from "./routes/storageRoutes.js";
 import organizationRoutes from "./routes/organizationRoutes.js";
@@ -22,7 +22,7 @@ import documentRoutes from "./routes/documentRoutes.js";
 import wireframeRoutes from "./routes/wireframeRoutes.js";
 import milestoneRoutes from "./routes/milestoneRoutes.js";
 
-configDotenv();
+// configDotenv();
 const app = express();
 
 app.use(helmet());
