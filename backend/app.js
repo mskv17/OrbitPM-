@@ -5,6 +5,7 @@ import helmet from "helmet";
 import compression from "compression"
 import authRoutes from "./routes/authRoutes.js";
 import cors from "cors";
+import { createSession, rotateSessionToken, validateSession } from "protector-shield";
 // import { configDotenv } from "dotenv";
 import { authMidleWare } from "./middleware/authmiddleware.js";
 import storageRoutes from "./routes/storageRoutes.js";
@@ -29,6 +30,14 @@ app.use(cors({
     origin: process.env.FRONTEND_URL || "http://localhost:4321",
     credentials: true,
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE","OPTIONS"],
+    allowedHeaders: [
+        "Content-Type",
+        "Authorization",
+        "x-session-id",
+        "x-session-token",
+        "x-signature",
+        "x-timestamp",
+    ],
 }));
 app.use(helmet());
 app.use(compression());
@@ -36,6 +45,40 @@ app.use(morgan("dev"));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
+
+// Protector Shield browser session initialization & token rotation (kept outside /api/*)
+app.get("/init-session", (req, res) => {
+    const { sessionId, token } = createSession();
+    res.json({
+        success: true,
+        data: { sessionId, token },
+        sessionId,
+        token,
+    });
+});
+
+app.post("/rotate-session", (req, res) => {
+    const sessionId = req.headers["x-session-id"] || req.body?.sessionId;
+    const currentToken = req.headers["x-session-token"] || req.body?.token;
+
+    if (!sessionId || !currentToken || !validateSession(sessionId, currentToken)) {
+        const fresh = createSession();
+        return res.json({
+            success: true,
+            data: fresh,
+            sessionId: fresh.sessionId,
+            token: fresh.token,
+        });
+    }
+
+    const newToken = rotateSessionToken(sessionId);
+    return res.json({
+        success: true,
+        data: { sessionId, token: newToken },
+        sessionId,
+        token: newToken,
+    });
+});
 
 app.get("/api/status", (req, res) => {
     res.json({
