@@ -1,0 +1,35 @@
+{
+  "name": "orbitpm-e2e-tests",
+  "version": "1.0.0",
+  "description": "Full end-to-end Playwright test suite for OrbitPM (Auth, Organizations, Sprint Boards, PRDs, FRDs, Wireframes, Roadmaps, and Real-time Notifications)",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "playwright test",
+    "test:headed": "playwright test --headed",
+    "test:ui": "playwright test --ui",
+    "test:debug": "playwright test --debug",
+    "test:auth": "playwright test tests/auth.spec.js",
+    "test:kanban": "playwright test tests/kanban.spec.js",
+    "test:product": "playwright test tests/product-management.spec.js",
+    "test:notifications": "playwright test tests/notifications.spec.js",
+    "test:report": "playwright show-report"
+  },
+  "keywords": [
+    "playwright",
+    "e2e",
+    "testing",
+    "orbitpm",
+    "kanban",
+    "prd",
+    "frd",
+    "wireframes",
+    "roadmap"
+  ],
+  "author": "OrbitPM Team",
+  "license": "ISC",
+  "devDependencies": {
+    "@playwright/test": "^1.49.0",
+    "dotenv": "^16.4.5"
+  }
+}

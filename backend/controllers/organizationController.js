@@ -8,6 +8,8 @@ import Member from "../models/Member.js";
 import Organization from "../models/Organization.js";
 import Project from "../models/Project.js";
 import User from "../models/User.js";
+import Notification from "../models/Notification.js";
+import { getIO } from "../config/socket.js";
 import { sendInvitationEmail } from "../services/emailService.js";
 import AppError from "../utils/AppError.js";
 import { genResetToken } from "../utils/generateTokens.js";
@@ -302,6 +304,32 @@ export async function inviteMember(req, res) {
     token: hash,
     status: "pending",
   });
+
+  const orgDoc = await Organization.findById(organizationId).select("name");
+  const orgName = orgDoc?.name || "an organization";
+
+  // Also create in-app notification for the invited user
+  Notification.create({
+    recipient: memberId,
+    sender: req.user._id,
+    type: "invitation",
+    title: "Organization Invitation",
+    message: `You were invited to join "${orgName}" as ${role}`,
+    link: `/accept-invitation?token=${resetToken}`,
+    organization: organizationId,
+  })
+    .then(async (notif) => {
+      const populatedNotif = await Notification.findById(notif._id)
+        .populate("sender", "name email avathar")
+        .populate("organization", "name slug");
+      const io = getIO();
+      if (io) {
+        io.to(`user:${memberId}`).emit("notification:new", populatedNotif || notif);
+      }
+    })
+    .catch((err) => {
+      console.error("Failed to create in-app invitation notification:", err);
+    });
 
   await sendInvitationEmail(user.email, resetToken);
 

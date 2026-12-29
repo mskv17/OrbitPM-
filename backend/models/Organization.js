@@ -48,6 +48,8 @@ const organizationSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+organizationSchema.index({ owner: 1, isDeleted: 1, isActive: 1 });
+
 const Organization = mongoose.model("Organization", organizationSchema);
 
 export default Organization;

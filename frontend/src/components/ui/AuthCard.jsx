@@ -1,4 +1,3 @@
-import React from "react";
 import "../../pages/css/authPage.css";
 
 export const AuthContainer = ({ children, className = "" }) => {

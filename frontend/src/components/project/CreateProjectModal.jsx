@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { FolderGit2 } from "lucide-react";
 import Modal from "../ui/Modal";
@@ -20,15 +20,16 @@ export function CreateProjectModal({
   const [description, setDescription] = useState("");
   const [status, setStatus] = useState("active");
   const [feedback, setFeedback] = useState({ type: "", text: "" });
+  const [prevKey, setPrevKey] = useState("");
 
-  useEffect(() => {
-    if (isOpen) {
-      setName(project?.name || "");
-      setDescription(project?.description || "");
-      setStatus(project?.status || "active");
-      setFeedback({ type: "", text: "" });
-    }
-  }, [isOpen, project]);
+  const currentKey = `${isOpen}_${project?._id || ""}`;
+  if (isOpen && currentKey !== prevKey) {
+    setPrevKey(currentKey);
+    setName(project?.name || "");
+    setDescription(project?.description || "");
+    setStatus(project?.status || "active");
+    setFeedback({ type: "", text: "" });
+  }
 
   const projectMutation = useMutation({
     mutationFn: async () => {

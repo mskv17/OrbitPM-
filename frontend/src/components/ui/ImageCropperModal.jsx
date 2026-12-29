@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect } from "react";
 import { Modal } from "./Modal";
 import "../style/imageCropper.css";
 
@@ -16,18 +16,24 @@ export const ImageCropperModal = ({
   const [offset, setOffset] = useState({ x: 0, y: 0 });
   const [imgLoaded, setImgLoaded] = useState(false);
   const [imgDimensions, setImgDimensions] = useState({ width: 0, height: 0 });
+  const [prevSrc, setPrevSrc] = useState("");
 
   const isDraggingRef = useRef(false);
   const startPosRef = useRef({ x: 0, y: 0 });
   const startOffsetRef = useRef({ x: 0, y: 0 });
   const imgRef = useRef(null);
 
+  const srcKey = isOpen ? imageSrc || "" : "";
+  if (srcKey !== prevSrc) {
+    setPrevSrc(srcKey);
+    setImgLoaded(false);
+    setZoom(1);
+    setOffset({ x: 0, y: 0 });
+  }
+
   // Load image dimensions when imageSrc changes
   useEffect(() => {
     if (!imageSrc || !isOpen) {
-      setImgLoaded(false);
-      setZoom(1);
-      setOffset({ x: 0, y: 0 });
       return;
     }
 

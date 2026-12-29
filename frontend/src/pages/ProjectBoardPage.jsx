@@ -1,10 +1,15 @@
 import { useState, useMemo, useEffect } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link, useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Activity,
   ArrowLeft,
+  FileCode,
+  FileText,
   Filter,
+  Flag,
+  Layers,
+  LayoutDashboard,
   Plus,
   Search,
 } from "lucide-react";
@@ -14,21 +19,55 @@ import FormMessage from "../components/ui/FormMessage";
 import KanbanColumn from "../components/kanban/KanbanColumn";
 import CardDetailsModal from "../components/kanban/CardDetailsModal";
 import ProjectActivityDrawer from "../components/kanban/ProjectActivityDrawer";
+import PrdView from "../components/product/PrdView";
+import FrdView from "../components/product/FrdView";
+import WireframesView from "../components/product/WireframesView";
+import RoadmapView from "../components/product/RoadmapView";
 import { getSocket, joinBoard, leaveBoard } from "../services/socket";
 import "../components/kanban/css/kanban.css";
 
+const PROJECT_TABS = [
+  { id: "board", label: "Sprint Board", icon: LayoutDashboard },
+  { id: "prd", label: "PRD (Product Specs)", icon: FileText },
+  { id: "frd", label: "FRD (Technical)", icon: FileCode },
+  { id: "wireframes", label: "Wireframes & Mockups", icon: Layers },
+  { id: "roadmap", label: "Roadmap & Milestones", icon: Flag },
+];
+
 export function ProjectBoardPage() {
   const { projectId } = useParams();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const cardIdParam = searchParams.get("cardId");
+  const tabParam = searchParams.get("tab") || "board";
   const queryClient = useQueryClient();
 
   const [selectedBoardId, setSelectedBoardId] = useState(null);
-  const [selectedCardId, setSelectedCardId] = useState(null);
+  const [selectedCardId, setSelectedCardId] = useState(cardIdParam || null);
+  const [prevCardIdParam, setPrevCardIdParam] = useState(cardIdParam);
   const [isActivityOpen, setIsActivityOpen] = useState(false);
   const [isAddingList, setIsAddingList] = useState(false);
   const [newListTitle, setNewListTitle] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
   const [priorityFilter, setPriorityFilter] = useState("all");
   const [draggingCardId, setDraggingCardId] = useState(null);
+
+  // Sync selectedCardId when URL search params change
+  if (cardIdParam !== prevCardIdParam) {
+    setPrevCardIdParam(cardIdParam);
+    if (cardIdParam) {
+      setSelectedCardId(cardIdParam);
+    }
+  }
+
+  const handleTabChange = (newTab) => {
+    const next = new URLSearchParams(searchParams);
+    if (newTab === "board") {
+      next.delete("tab");
+    } else {
+      next.set("tab", newTab);
+    }
+    setSearchParams(next);
+  };
 
   // 1. Fetch Project Details
   const { data: projectData, isLoading: isProjectLoading, isError: isProjectError, error: projectError } = useQuery({
@@ -54,7 +93,7 @@ export function ProjectBoardPage() {
   const { data: listsData, isLoading: isListsLoading } = useQuery({
     queryKey: ["board-lists", activeBoardId],
     queryFn: () => get(`/lists?boardId=${activeBoardId}`),
-    enabled: Boolean(activeBoardId),
+    enabled: Boolean(activeBoardId && tabParam === "board"),
   });
   const lists = useMemo(() => listsData?.data || [], [listsData]);
 
@@ -62,7 +101,7 @@ export function ProjectBoardPage() {
   const { data: cardsData, isLoading: isCardsLoading } = useQuery({
     queryKey: ["board-cards", activeBoardId],
     queryFn: () => get(`/cards?boardId=${activeBoardId}&isArchived=false`),
-    enabled: Boolean(activeBoardId),
+    enabled: Boolean(activeBoardId && tabParam === "board"),
   });
   const cards = useMemo(() => cardsData?.data || [], [cardsData]);
 
@@ -85,7 +124,7 @@ export function ProjectBoardPage() {
 
   // Real-time synchronization via Socket.io across all active members
   useEffect(() => {
-    if (!activeBoardId) return;
+    if (!activeBoardId || tabParam !== "board") return;
 
     const socket = getSocket();
     joinBoard(activeBoardId);
@@ -145,7 +184,7 @@ export function ProjectBoardPage() {
       socket.off("list:deleted", handleListsChanged);
       socket.off("list:reordered", handleListsChanged);
     };
-  }, [activeBoardId, currentUserId, queryClient]);
+  }, [activeBoardId, currentUserId, queryClient, tabParam]);
 
   // Mutations
   const createListMutation = useMutation({
@@ -281,57 +320,63 @@ export function ProjectBoardPage() {
             </span>
           </div>
 
-          {/* Board Selector / Display */}
-          {boards.length > 1 ? (
-            <select
-              className="kanban-board-select"
-              value={activeBoardId}
-              onChange={(e) => setSelectedBoardId(e.target.value)}
-            >
-              {boards.map((b) => (
-                <option key={b._id} value={b._id}>
-                  {b.name}
-                </option>
-              ))}
-            </select>
-          ) : activeBoard?.name ? (
-            <span className="kanban-column-count" style={{ fontSize: "0.8rem", padding: "4px 10px" }}>
-              {activeBoard.name}
-            </span>
-          ) : null}
+          {/* Board Selector / Display (only on board tab) */}
+          {tabParam === "board" && (
+            boards.length > 1 ? (
+              <select
+                className="kanban-board-select"
+                value={activeBoardId}
+                onChange={(e) => setSelectedBoardId(e.target.value)}
+              >
+                {boards.map((b) => (
+                  <option key={b._id} value={b._id}>
+                    {b.name}
+                  </option>
+                ))}
+              </select>
+            ) : activeBoard?.name ? (
+              <span className="kanban-column-count" style={{ fontSize: "0.8rem", padding: "4px 10px" }}>
+                {activeBoard.name}
+              </span>
+            ) : null
+          )}
         </div>
 
         <div className="kanban-header-right">
-          {/* Search Cards */}
-          <div style={{ position: "relative" }}>
-            <Search
-              size={14}
-              style={{ position: "absolute", left: "10px", top: "50%", transform: "translateY(-50%)", color: "#94a3b8" }}
-            />
-            <input
-              type="text"
-              className="kanban-search-input"
-              placeholder="Search cards..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-            />
-          </div>
+          {tabParam === "board" && (
+            <>
+              {/* Search Cards */}
+              <div style={{ position: "relative" }}>
+                <Search
+                  size={14}
+                  style={{ position: "absolute", left: "10px", top: "50%", transform: "translateY(-50%)", color: "#94a3b8" }}
+                />
+                <input
+                  type="text"
+                  className="kanban-search-input"
+                  placeholder="Search cards..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                />
+              </div>
 
-          {/* Priority Filter */}
-          <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-            <Filter size={14} color="#64748b" />
-            <select
-              className="kanban-board-select"
-              value={priorityFilter}
-              onChange={(e) => setPriorityFilter(e.target.value)}
-            >
-              <option value="all">All Priorities</option>
-              <option value="urgent">Urgent</option>
-              <option value="high">High</option>
-              <option value="medium">Medium</option>
-              <option value="low">Low</option>
-            </select>
-          </div>
+              {/* Priority Filter */}
+              <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+                <Filter size={14} color="#64748b" />
+                <select
+                  className="kanban-board-select"
+                  value={priorityFilter}
+                  onChange={(e) => setPriorityFilter(e.target.value)}
+                >
+                  <option value="all">All Priorities</option>
+                  <option value="urgent">Urgent</option>
+                  <option value="high">High</option>
+                  <option value="medium">Medium</option>
+                  <option value="low">Low</option>
+                </select>
+              </div>
+            </>
+          )}
 
           {/* Activity Drawer Toggle */}
           <button
@@ -346,110 +391,145 @@ export function ProjectBoardPage() {
         </div>
       </header>
 
-      {/* Kanban Board Area */}
-      <div className="kanban-board-container">
-        {isListsLoading || isCardsLoading ? (
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "center", width: "100%" }}>
-            <Spinner label="Loading Kanban columns..." fullScreen={false} />
-          </div>
-        ) : (
-          <>
-            {lists.map((list) => (
-              <KanbanColumn
-                key={list._id}
-                list={list}
-                cards={cardsByList[list._id] || []}
-                draggingCardId={draggingCardId}
-                onCardClick={(c) => setSelectedCardId(c._id)}
-                onCardDragStart={handleCardDragStart}
-                onCardDrop={handleCardDrop}
-                onAddCard={(listId, title) => createCardMutation.mutate({ listId, title })}
-                onRenameList={(listId, name) => renameListMutation.mutate({ listId, name })}
-                onDeleteList={(listId) => {
-                  if (window.confirm(`Delete list "${list.name}" and all its cards?`)) {
-                    deleteListMutation.mutate(listId);
-                  }
-                }}
-              />
-            ))}
+      {/* Project Hub Navigation Tabs */}
+      <nav className="project-hub-tabs">
+        {PROJECT_TABS.map((tab) => {
+          const Icon = tab.icon;
+          const isActive = tabParam === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              className={`project-hub-tab-btn ${isActive ? "active" : ""}`}
+              onClick={() => handleTabChange(tab.id)}
+            >
+              <Icon size={16} />
+              <span>{tab.label}</span>
+            </button>
+          );
+        })}
+      </nav>
 
-            {/* Add New List Column */}
-            <div className="kanban-add-list-column">
-              {isAddingList ? (
-                <div
-                  style={{
-                    background: "#f1f5f9",
-                    padding: "14px",
-                    borderRadius: "14px",
-                    border: "1px solid #e2e8f0",
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: "8px",
-                  }}
-                >
-                  <input
-                    type="text"
-                    autoFocus
-                    placeholder="List name (e.g. In Review)..."
-                    value={newListTitle}
-                    onChange={(e) => setNewListTitle(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter" && newListTitle.trim()) {
-                        createListMutation.mutate(newListTitle.trim());
-                      }
-                    }}
-                    style={{
-                      width: "100%",
-                      padding: "8px 10px",
-                      borderRadius: "8px",
-                      border: "1px solid #2563eb",
-                      fontSize: "0.88rem",
-                      fontWeight: "600",
-                    }}
-                  />
-                  <div style={{ display: "flex", gap: "8px" }}>
-                    <button
-                      type="button"
-                      className="org-btn org-btn--primary"
-                      disabled={!newListTitle.trim()}
-                      onClick={() => createListMutation.mutate(newListTitle.trim())}
-                      style={{ padding: "6px 14px", fontSize: "0.82rem" }}
-                    >
-                      Add List
-                    </button>
-                    <button
-                      type="button"
-                      className="org-btn org-btn--secondary"
-                      onClick={() => {
-                        setIsAddingList(false);
-                        setNewListTitle("");
-                      }}
-                      style={{ padding: "6px 10px", fontSize: "0.82rem" }}
-                    >
-                      Cancel
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                <button
-                  type="button"
-                  className="kanban-add-list-btn"
-                  onClick={() => setIsAddingList(true)}
-                >
-                  <Plus size={16} />
-                  <span>Add another list</span>
-                </button>
-              )}
+      {/* View Switcher Container */}
+      {tabParam === "board" ? (
+        <div className="kanban-board-container">
+          {isListsLoading || isCardsLoading ? (
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "center", width: "100%" }}>
+              <Spinner label="Loading Kanban columns..." fullScreen={false} />
             </div>
-          </>
-        )}
-      </div>
+          ) : (
+            <>
+              {lists.map((list) => (
+                <KanbanColumn
+                  key={list._id}
+                  list={list}
+                  cards={cardsByList[list._id] || []}
+                  draggingCardId={draggingCardId}
+                  onCardClick={(c) => setSelectedCardId(c._id)}
+                  onCardDragStart={handleCardDragStart}
+                  onCardDrop={handleCardDrop}
+                  onAddCard={(listId, title) => createCardMutation.mutate({ listId, title })}
+                  onRenameList={(listId, name) => renameListMutation.mutate({ listId, name })}
+                  onDeleteList={(listId) => {
+                    if (window.confirm(`Delete list "${list.name}" and all its cards?`)) {
+                      deleteListMutation.mutate(listId);
+                    }
+                  }}
+                />
+              ))}
+
+              {/* Add New List Column */}
+              <div className="kanban-add-list-column">
+                {isAddingList ? (
+                  <div
+                    style={{
+                      background: "#f1f5f9",
+                      padding: "14px",
+                      borderRadius: "14px",
+                      border: "1px solid #e2e8f0",
+                      display: "flex",
+                      flexDirection: "column",
+                      gap: "8px",
+                    }}
+                  >
+                    <input
+                      type="text"
+                      autoFocus
+                      placeholder="List name (e.g. In Review)..."
+                      value={newListTitle}
+                      onChange={(e) => setNewListTitle(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" && newListTitle.trim()) {
+                          createListMutation.mutate(newListTitle.trim());
+                        }
+                      }}
+                      style={{
+                        width: "100%",
+                        padding: "8px 10px",
+                        borderRadius: "8px",
+                        border: "1px solid #2563eb",
+                        fontSize: "0.88rem",
+                        fontWeight: "600",
+                      }}
+                    />
+                    <div style={{ display: "flex", gap: "8px" }}>
+                      <button
+                        type="button"
+                        className="org-btn org-btn--primary"
+                        disabled={!newListTitle.trim()}
+                        onClick={() => createListMutation.mutate(newListTitle.trim())}
+                        style={{ padding: "6px 14px", fontSize: "0.82rem" }}
+                      >
+                        Add List
+                      </button>
+                      <button
+                        type="button"
+                        className="org-btn org-btn--secondary"
+                        onClick={() => {
+                          setIsAddingList(false);
+                          setNewListTitle("");
+                        }}
+                        style={{ padding: "6px 10px", fontSize: "0.82rem" }}
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    className="kanban-add-list-btn"
+                    onClick={() => setIsAddingList(true)}
+                  >
+                    <Plus size={16} />
+                    <span>Add another list</span>
+                  </button>
+                )}
+              </div>
+            </>
+          )}
+        </div>
+      ) : (
+        <div style={{ flex: 1, overflowY: "auto", background: "#f8fafc" }}>
+          {tabParam === "prd" && <PrdView projectId={projectId} />}
+          {tabParam === "frd" && <FrdView projectId={projectId} />}
+          {tabParam === "wireframes" && <WireframesView projectId={projectId} />}
+          {tabParam === "roadmap" && <RoadmapView projectId={projectId} />}
+        </div>
+      )}
 
       {/* Card Details Modal */}
       {selectedCardId && (
         <CardDetailsModal
           isOpen={Boolean(selectedCardId)}
-          onClose={() => setSelectedCardId(null)}
+          onClose={() => {
+            setSelectedCardId(null);
+            if (searchParams.get("cardId")) {
+              const next = new URLSearchParams(searchParams);
+              next.delete("cardId");
+              setSearchParams(next, { replace: true });
+            }
+          }}
           cardId={selectedCardId}
           organizationId={orgId}
           orgMembers={orgMembers}

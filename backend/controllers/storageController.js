@@ -45,6 +45,46 @@ registry.register("logo", async ({ user, body }) => {
   return createSignedUploadPath(path);
 });
 
+registry.register("attachments", async ({ user, body }) => {
+  const extension = getFileExtension(body);
+  const rawFileName = body.fileName || "attachment";
+  const baseName = rawFileName
+    .substring(0, rawFileName.lastIndexOf(".") > 0 ? rawFileName.lastIndexOf(".") : rawFileName.length)
+    .replace(/[^a-zA-Z0-9_-]/g, "_")
+    .slice(0, 50);
+  const uniqueId = `${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
+  const path = `attachments/${user._id}/${uniqueId}_${baseName}.${extension}`;
+  return createSignedUploadPath(path);
+});
+
+registry.register("attachment", async (ctx) => {
+  return registry.get("attachments")(ctx);
+});
+
+registry.register("wireframes", async ({ user, body }) => {
+  const extension = getFileExtension(body);
+  const rawFileName = body.fileName || "wireframe";
+  const baseName = rawFileName
+    .substring(0, rawFileName.lastIndexOf(".") > 0 ? rawFileName.lastIndexOf(".") : rawFileName.length)
+    .replace(/[^a-zA-Z0-9_-]/g, "_")
+    .slice(0, 50);
+  const uniqueId = `${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
+  const path = `wireframes/${user._id}/${uniqueId}_${baseName}.${extension}`;
+  return createSignedUploadPath(path);
+});
+
+registry.register("documents", async ({ user, body }) => {
+  const extension = getFileExtension(body);
+  const rawFileName = body.fileName || "document";
+  const baseName = rawFileName
+    .substring(0, rawFileName.lastIndexOf(".") > 0 ? rawFileName.lastIndexOf(".") : rawFileName.length)
+    .replace(/[^a-zA-Z0-9_-]/g, "_")
+    .slice(0, 50);
+  const uniqueId = `${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
+  const path = `documents/${user._id}/${uniqueId}_${baseName}.${extension}`;
+  return createSignedUploadPath(path);
+});
+
 export async function createPath(req, res) {
   const { toStore } = req.body;
   if (!toStore) {

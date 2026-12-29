@@ -2,13 +2,9 @@ import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import {
-  Building2,
   CheckSquare,
   FolderGit2,
-  Mail,
   Search,
-  Sparkles,
-  User,
   X,
 } from "lucide-react";
 import { get } from "../services/api/api";
@@ -18,11 +14,18 @@ import Modal from "./ui/Modal";
 export function SearchModal({ isOpen, onClose }) {
   const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState("");
+  const [prevIsOpen, setPrevIsOpen] = useState(isOpen);
   const inputRef = useRef(null);
+
+  if (isOpen !== prevIsOpen) {
+    setPrevIsOpen(isOpen);
+    if (isOpen) {
+      setSearchTerm("");
+    }
+  }
 
   useEffect(() => {
     if (isOpen) {
-      setSearchTerm("");
       setTimeout(() => inputRef.current?.focus(), 50);
     }
   }, [isOpen]);
@@ -46,7 +49,7 @@ export function SearchModal({ isOpen, onClose }) {
   const handleSelectCard = (card) => {
     onClose();
     const pid = typeof card.project === "object" ? card.project._id : card.project;
-    navigate(`/project/${pid}`);
+    navigate(`/project/${pid}?cardId=${card._id}`);
   };
 
   const handleSelectMember = (member) => {

@@ -1,6 +1,6 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Shield, UserCheck } from "lucide-react";
+import { UserCheck } from "lucide-react";
 import Modal from "../ui/Modal";
 import FormMessage from "../ui/FormMessage";
 import ButtonSpinner from "../ui/ButtonSpinner";
@@ -19,17 +19,17 @@ export function ChangeRoleMemberModal({
   const queryClient = useQueryClient();
   const [selectedRole, setSelectedRole] = useState("editor");
   const [feedback, setFeedback] = useState({ type: "", text: "" });
+  const [prevMemberId, setPrevMemberId] = useState(null);
 
   const user = typeof member?.user === "object" ? member.user : {};
   const targetUserId = user._id || member?.user;
   const currentRole = member?.role || "viewer";
 
-  useEffect(() => {
-    if (isOpen && member) {
-      setSelectedRole(member.role || "editor");
-      setFeedback({ type: "", text: "" });
-    }
-  }, [isOpen, member]);
+  if (isOpen && member && member._id !== prevMemberId) {
+    setPrevMemberId(member._id);
+    setSelectedRole(member.role || "editor");
+    setFeedback({ type: "", text: "" });
+  }
 
   const updateRoleMutation = useMutation({
     mutationFn: async () => {

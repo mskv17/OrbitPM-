@@ -1,4 +1,3 @@
-import React from "react";
 import "../style/spinner.css";
 
 export function ButtonSpinner({ label = "Loading...", className = "" }) {

@@ -205,18 +205,23 @@ export async function updateCard(req, res) {
         type: "assignment",
         title: "Task Assigned",
         message: `You were assigned to "${card.title}"`,
-        link: `/project/${card.project}`,
+        link: `/project/${card.project}?cardId=${card._id}`,
         organization: card.organization,
         project: card.project,
         card: card._id,
       })
-        .then((notif) => {
+        .then(async (notif) => {
+          const populatedNotif = await Notification.findById(notif._id)
+            .populate("sender", "name email avathar")
+            .populate("organization", "name slug");
           const io = getIO();
           if (io) {
-            io.to(`user:${assigneeId}`).emit("notification:new", notif);
+            io.to(`user:${assigneeId}`).emit("notification:new", populatedNotif || notif);
           }
         })
-        .catch(() => {});
+        .catch((err) => {
+          console.error("Failed to create assignment notification:", err);
+        });
     }
 
     card.assignees = assignees;
@@ -483,9 +488,23 @@ export async function addAttachment(req, res) {
 
   await card.save();
 
+  // Track activity
+  await trackActivity({
+    userId: req.user._id,
+    action: "updated_card",
+    details: `Added attachment "${name.trim()}" to "${card.title}"`,
+    cardId: card._id,
+    projectId: card.project,
+    organizationId: card.organization,
+  });
+
+  const populated = await Card.findById(card._id)
+    .populate("assignees", "name email avathar")
+    .populate("createdBy", "name email avathar");
+
   const io = getIO();
   if (io) {
-    io.to(`board:${card.board}`).emit("card:updated", card);
+    io.to(`board:${card.board}`).emit("card:updated", populated);
     io.to(`card:${card._id}`).emit("card:attachments-updated", card.attachments);
   }
 
@@ -503,12 +522,29 @@ export async function deleteAttachment(req, res) {
 
   await verifyMemberForOrg(card.organization, req.user._id, ["owner", "admin", "editor"], "delete attachments");
 
+  const attachmentToRemove = card.attachments.id(attachmentId);
+  const attachmentName = attachmentToRemove?.name || "attachment";
+
   card.attachments.pull({ _id: attachmentId });
   await card.save();
 
+  // Track activity
+  await trackActivity({
+    userId: req.user._id,
+    action: "updated_card",
+    details: `Removed attachment "${attachmentName}" from "${card.title}"`,
+    cardId: card._id,
+    projectId: card.project,
+    organizationId: card.organization,
+  });
+
+  const populated = await Card.findById(card._id)
+    .populate("assignees", "name email avathar")
+    .populate("createdBy", "name email avathar");
+
   const io = getIO();
   if (io) {
-    io.to(`board:${card.board}`).emit("card:updated", card);
+    io.to(`board:${card.board}`).emit("card:updated", populated);
     io.to(`card:${card._id}`).emit("card:attachments-updated", card.attachments);
   }
 

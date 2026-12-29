@@ -13,7 +13,7 @@ export function RestoreResourcesPage() {
   const [activeTab, setActiveTab] = useState("organizations");
   const [feedback, setFeedback] = useState({ type: "", text: "" });
 
-  const { data, isLoading, isError, error } = useQuery({
+  const { data, isLoading } = useQuery({
     queryKey: ["deleted-organizations"],
     queryFn: () => get("/organizations?isDeleted=true"),
   });

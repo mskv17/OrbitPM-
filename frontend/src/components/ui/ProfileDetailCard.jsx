@@ -1,5 +1,3 @@
-import React from "react";
-
 export const ProfileDetailCard = ({ label, value, icon, onClick, children }) => {
   return (
     <div

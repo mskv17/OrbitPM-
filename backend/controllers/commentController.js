@@ -84,24 +84,33 @@ export async function createComment(req, res) {
       type: "comment",
       title: "New Comment",
       message: `${req.user.name || "A teammate"} commented on "${card.title}"`,
-      link: `/project/${card.project}`,
+      link: `/project/${card.project}?cardId=${card._id}`,
       organization: card.organization,
       project: card.project,
       card: card._id,
     })
-      .then((notif) => {
+      .then(async (notif) => {
+        const populatedNotif = await Notification.findById(notif._id)
+          .populate("sender", "name email avathar")
+          .populate("organization", "name slug");
         if (io) {
-          io.to(`user:${recipientId}`).emit("notification:new", notif);
+          io.to(`user:${recipientId}`).emit("notification:new", populatedNotif || notif);
         }
       })
-      .catch(() => {});
+      .catch((err) => {
+        console.error("Failed to create comment notification:", err);
+      });
   }
 
   const populated = await Comment.findById(comment._id).populate("user", "name email avathar");
 
+  const populatedCard = await Card.findById(card._id)
+    .populate("assignees", "name email avathar")
+    .populate("createdBy", "name email avathar");
+
   if (io) {
     io.to(`card:${cardId}`).emit("comment:created", populated);
-    io.to(`board:${card.board}`).emit("card:updated", card);
+    io.to(`board:${card.board}`).emit("card:updated", populatedCard || card);
   }
 
   sendResponse(res, 201, "Comment added successfully", populated);

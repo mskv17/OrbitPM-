@@ -32,11 +32,18 @@ export default function AppLayout({ children }) {
   const navigate = useNavigate();
   const isAuthPage = location.pathname === "/auth";
   const [user, setUser] = useState(getStoredUser);
+  const [prevPathname, setPrevPathname] = useState(location.pathname);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const containerRef = useRef(null);
+
+  if (prevPathname !== location.pathname) {
+    setPrevPathname(location.pathname);
+    setUser(getStoredUser());
+    setIsMobileNavOpen(false);
+  }
 
   useEffect(() => {
     function handleGlobalKeyDown(e) {
@@ -48,11 +55,6 @@ export default function AppLayout({ children }) {
     window.addEventListener("keydown", handleGlobalKeyDown);
     return () => window.removeEventListener("keydown", handleGlobalKeyDown);
   }, []);
-
-  useEffect(() => {
-    setUser(getStoredUser());
-    setIsMobileNavOpen(false);
-  }, [location.pathname]);
 
   // Close quick action menu and mobile nav on click outside or Escape key
   useEffect(() => {
@@ -194,7 +196,7 @@ export default function AppLayout({ children }) {
             >
               <Search size={18} />
             </button>
-            <NotificationBell />
+            <NotificationBell user={user} />
             <div className="app-user-container" ref={containerRef}>
             <button
               type="button"

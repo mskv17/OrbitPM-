@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import "./css/home.css";
 
 // Configurable object data for pricing plans (can be easily replaced by server API data)
-export const DEFAULT_PRICING_PLANS = [
+const DEFAULT_PRICING_PLANS = [
   {
     id: "starter",
     name: "Starter",
@@ -63,7 +63,7 @@ export const DEFAULT_PRICING_PLANS = [
 ];
 
 // Configurable object data for features list
-export const DEFAULT_FEATURES = [
+const DEFAULT_FEATURES = [
   {
     id: "agile-boards",
     icon: "📋",

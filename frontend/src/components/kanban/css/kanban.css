@@ -537,3 +537,40 @@
 .activity-drawer-body::-webkit-scrollbar-thumb:hover {
   background: #94a3b8;
 }
+
+/* Project Hub Product Navigation Tabs */
+.project-hub-tabs {
+  background: #ffffff;
+  border-bottom: 1px solid #e2e8f0;
+  display: flex;
+  padding: 0 24px;
+  gap: 20px;
+  overflow-x: auto;
+  flex-shrink: 0;
+}
+
+.project-hub-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 4px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: #64748b;
+  border: none;
+  background: transparent;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+.project-hub-tab-btn:hover {
+  color: #0f172a;
+}
+
+.project-hub-tab-btn.active {
+  color: #2563eb;
+  border-bottom-color: #2563eb;
+}
+

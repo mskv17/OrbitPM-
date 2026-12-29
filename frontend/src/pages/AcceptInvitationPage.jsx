@@ -26,7 +26,7 @@ export function AcceptInvitationPage() {
     if (token) {
       verifyMutation.mutate(token);
     }
-  }, [token]);
+  }, [token, verifyMutation]);
 
   const updateStatusMutation = useMutation({
     mutationFn: (status) => patch("/invites/update-status", { token, status }),

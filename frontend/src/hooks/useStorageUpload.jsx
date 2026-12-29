@@ -99,7 +99,7 @@ export function useStorageUpload() {
       setIsUploading(false);
       const msg = err?.message || "Storage upload failed.";
       setError(msg);
-      throw new Error(msg);
+      throw new Error(msg, { cause: err });
     }
   };
 

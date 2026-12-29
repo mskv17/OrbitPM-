@@ -18,6 +18,9 @@ import cardRoutes from "./routes/cardRoutes.js";
 import commentRoutes from "./routes/commentRoutes.js";
 import activityRoutes from "./routes/activityRoutes.js";
 import notificationRoutes from "./routes/notificationRoutes.js";
+import documentRoutes from "./routes/documentRoutes.js";
+import wireframeRoutes from "./routes/wireframeRoutes.js";
+import milestoneRoutes from "./routes/milestoneRoutes.js";
 
 configDotenv();
 const app = express();
@@ -50,6 +53,9 @@ app.use("/api/cards", authMidleWare, cardRoutes);
 app.use("/api/comments", authMidleWare, commentRoutes);
 app.use("/api/activities", authMidleWare, activityRoutes);
 app.use("/api/notifications", authMidleWare, notificationRoutes);
+app.use("/api/documents", authMidleWare, documentRoutes);
+app.use("/api/wireframes", authMidleWare, wireframeRoutes);
+app.use("/api/milestones", authMidleWare, milestoneRoutes);
 app.use("/api/search", authMidleWare, searchRoutes);
 app.use("/api/invites", authMidleWare, inviteRoutes);
 

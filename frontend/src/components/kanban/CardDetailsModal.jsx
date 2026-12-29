@@ -22,6 +22,14 @@ import { useStorageUpload } from "../../hooks/useStorageUpload";
 import { getInitials } from "../../utils/getInitials";
 import { getSocket, joinCard, leaveCard } from "../../services/socket";
 
+function formatFileSize(bytes) {
+  if (!bytes || bytes === 0) return "";
+  const k = 1024;
+  const sizes = ["B", "KB", "MB", "GB"];
+  const i = Math.floor(Math.log(bytes) / Math.log(k));
+  return `${parseFloat((bytes / Math.pow(k, i)).toFixed(1))} ${sizes[i]}`;
+}
+
 const PRESET_LABEL_COLORS = [
   { color: "#ef4444", name: "Red" },
   { color: "#f97316", name: "Orange" },
@@ -127,7 +135,7 @@ export function CardDetailsModal({
     mutationFn: (updates) => patch(`/cards/${cardId}`, updates),
     onSuccess: () => {
       refetchCard();
-      queryClient.invalidateQueries({ queryKey: ["project-cards"] });
+      queryClient.invalidateQueries({ queryKey: ["board-cards"] });
       onCardUpdated?.();
     },
     onError: (err) => {
@@ -141,7 +149,8 @@ export function CardDetailsModal({
     onSuccess: () => {
       setNewChecklistText("");
       refetchCard();
-      queryClient.invalidateQueries({ queryKey: ["project-cards"] });
+      queryClient.invalidateQueries({ queryKey: ["board-cards"] });
+      onCardUpdated?.();
     },
   });
 
@@ -149,7 +158,8 @@ export function CardDetailsModal({
     mutationFn: (itemId) => patch(`/cards/${cardId}/checklist/${itemId}`),
     onSuccess: () => {
       refetchCard();
-      queryClient.invalidateQueries({ queryKey: ["project-cards"] });
+      queryClient.invalidateQueries({ queryKey: ["board-cards"] });
+      onCardUpdated?.();
     },
   });
 
@@ -157,7 +167,8 @@ export function CardDetailsModal({
     mutationFn: (itemId) => del(`/cards/${cardId}/checklist/${itemId}`),
     onSuccess: () => {
       refetchCard();
-      queryClient.invalidateQueries({ queryKey: ["project-cards"] });
+      queryClient.invalidateQueries({ queryKey: ["board-cards"] });
+      onCardUpdated?.();
     },
   });
 
@@ -168,7 +179,8 @@ export function CardDetailsModal({
       setNewCommentText("");
       refetchComments();
       refetchCard();
-      queryClient.invalidateQueries({ queryKey: ["project-cards"] });
+      queryClient.invalidateQueries({ queryKey: ["board-cards"] });
+      onCardUpdated?.();
     },
   });
 
@@ -177,7 +189,8 @@ export function CardDetailsModal({
     onSuccess: () => {
       refetchComments();
       refetchCard();
-      queryClient.invalidateQueries({ queryKey: ["project-cards"] });
+      queryClient.invalidateQueries({ queryKey: ["board-cards"] });
+      onCardUpdated?.();
     },
   });
 
@@ -186,19 +199,29 @@ export function CardDetailsModal({
     const file = e.target.files?.[0];
     if (!file) return;
 
+    if (file.size > 25 * 1024 * 1024) {
+      setFeedback({ type: "error", text: "File size exceeds the 25MB limit." });
+      if (e.target) e.target.value = "";
+      return;
+    }
+
     try {
       setFeedback({ type: "", text: "" });
       const url = await uploadFile("attachments", file);
       await post(`/cards/${cardId}/attachments`, {
         name: file.name,
         url,
-        fileType: file.type,
+        fileType: file.type || "application/octet-stream",
         size: file.size,
       });
       refetchCard();
-      queryClient.invalidateQueries({ queryKey: ["project-cards"] });
+      queryClient.invalidateQueries({ queryKey: ["board-cards"] });
+      onCardUpdated?.();
+      setFeedback({ type: "success", text: "File uploaded successfully." });
     } catch (err) {
       setFeedback({ type: "error", text: err?.message || "Failed to upload file." });
+    } finally {
+      if (e.target) e.target.value = "";
     }
   };
 
@@ -206,7 +229,11 @@ export function CardDetailsModal({
     mutationFn: (attachmentId) => del(`/cards/${cardId}/attachments/${attachmentId}`),
     onSuccess: () => {
       refetchCard();
-      queryClient.invalidateQueries({ queryKey: ["project-cards"] });
+      queryClient.invalidateQueries({ queryKey: ["board-cards"] });
+      onCardUpdated?.();
+    },
+    onError: (err) => {
+      setFeedback({ type: "error", text: err?.message || "Failed to remove attachment." });
     },
   });
 
@@ -241,7 +268,7 @@ export function CardDetailsModal({
   const deleteCardMutation = useMutation({
     mutationFn: () => del(`/cards/${cardId}`),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["project-cards"] });
+      queryClient.invalidateQueries({ queryKey: ["board-cards"] });
       onCardUpdated?.();
       onClose();
     },
@@ -250,7 +277,7 @@ export function CardDetailsModal({
   const archiveCardMutation = useMutation({
     mutationFn: () => patch(`/cards/${cardId}/archive`),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["project-cards"] });
+      queryClient.invalidateQueries({ queryKey: ["board-cards"] });
       onCardUpdated?.();
       onClose();
     },
@@ -443,53 +470,98 @@ export function CardDetailsModal({
                 </div>
 
                 <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
-                  {(card.attachments || []).map((att) => (
-                    <div
-                      key={att._id}
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "space-between",
-                        padding: "8px 12px",
-                        background: "#f8fafc",
-                        borderRadius: "8px",
-                        border: "1px solid #e2e8f0",
-                        fontSize: "0.85rem",
-                      }}
-                    >
-                      <a
-                        href={att.url}
-                        target="_blank"
-                        rel="noreferrer"
+                  {(card.attachments || []).map((att) => {
+                    const isImg =
+                      att.fileType?.startsWith("image/") ||
+                      /\.(jpe?g|png|gif|webp|svg)$/i.test(att.name || att.url);
+                    return (
+                      <div
+                        key={att._id}
                         style={{
                           display: "flex",
                           alignItems: "center",
-                          gap: "6px",
-                          color: "#2563eb",
-                          textDecoration: "none",
-                          fontWeight: "600",
+                          justifyContent: "space-between",
+                          padding: "8px 12px",
+                          background: "#f8fafc",
+                          borderRadius: "8px",
+                          border: "1px solid #e2e8f0",
+                          fontSize: "0.85rem",
+                          gap: "10px",
                         }}
                       >
-                        <FileText size={15} />
-                        <span>{att.name}</span>
-                      </a>
-
-                      {canEdit && (
-                        <button
-                          type="button"
-                          onClick={() => deleteAttachmentMutation.mutate(att._id)}
+                        <a
+                          href={att.url}
+                          target="_blank"
+                          rel="noreferrer"
                           style={{
-                            background: "transparent",
-                            border: "none",
-                            color: "#ef4444",
-                            cursor: "pointer",
+                            display: "flex",
+                            alignItems: "center",
+                            gap: "8px",
+                            color: "#2563eb",
+                            textDecoration: "none",
+                            fontWeight: "600",
+                            minWidth: 0,
+                            overflow: "hidden",
                           }}
                         >
-                          <Trash2 size={14} />
-                        </button>
-                      )}
-                    </div>
-                  ))}
+                          {isImg ? (
+                            <img
+                              src={att.url}
+                              alt=""
+                              style={{
+                                width: "32px",
+                                height: "32px",
+                                objectFit: "cover",
+                                borderRadius: "6px",
+                                border: "1px solid #cbd5e1",
+                                flexShrink: 0,
+                              }}
+                              onError={(e) => {
+                                e.target.style.display = "none";
+                              }}
+                            />
+                          ) : (
+                            <FileText size={18} style={{ flexShrink: 0 }} />
+                          )}
+                          <div style={{ minWidth: 0, overflow: "hidden" }}>
+                            <span
+                              style={{
+                                display: "block",
+                                overflow: "hidden",
+                                textOverflow: "ellipsis",
+                                whiteSpace: "nowrap",
+                              }}
+                            >
+                              {att.name}
+                            </span>
+                            {att.size > 0 && (
+                              <span style={{ fontSize: "0.72rem", color: "#64748b", fontWeight: "400" }}>
+                                {formatFileSize(att.size)}
+                              </span>
+                            )}
+                          </div>
+                        </a>
+
+                        {canEdit && (
+                          <button
+                            type="button"
+                            onClick={() => deleteAttachmentMutation.mutate(att._id)}
+                            title="Delete attachment"
+                            style={{
+                              background: "transparent",
+                              border: "none",
+                              color: "#ef4444",
+                              cursor: "pointer",
+                              padding: "4px",
+                              flexShrink: 0,
+                            }}
+                          >
+                            <Trash2 size={14} />
+                          </button>
+                        )}
+                      </div>
+                    );
+                  })}
                 </div>
 
                 {canEdit && (
@@ -522,6 +594,7 @@ export function CardDetailsModal({
                       style={{ display: "none" }}
                       onChange={handleFileUpload}
                       disabled={isUploading}
+                      accept="image/*,application/pdf,.doc,.docx,.xls,.xlsx,.txt,.zip"
                     />
                   </label>
                 )}

@@ -1,4 +1,3 @@
-import React from "react";
 import "./style/popups.css";
 
 export const PopupConform = ({ message, onConfirmed, onDenied }) => {

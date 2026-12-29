@@ -14,6 +14,7 @@ const memberSchema = new mongoose.Schema({
     title: {
         type: String,
         default: "Member",
+        trim: true,
     },
     role: {
         type: String,
@@ -28,7 +29,7 @@ const memberSchema = new mongoose.Schema({
         type: Boolean,
         default: false,
     },
-});
+}, { timestamps: true });
 
 memberSchema.index({ organization: 1, user: 1 });
 

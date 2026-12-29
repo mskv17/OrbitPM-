@@ -11,6 +11,7 @@
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier . --write",
+    "seed": "node seedData.js",
     "dev": "nodemon server.js"
   },
   "dependencies": {

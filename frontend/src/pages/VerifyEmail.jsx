@@ -18,7 +18,7 @@ export function VerifyEmail() {
     if (token) {
       verifyMutation.mutate(token);
     }
-  }, [token]);
+  }, [token, verifyMutation]);
 
   const isSuccess = verifyMutation.isSuccess;
   const message = isSuccess

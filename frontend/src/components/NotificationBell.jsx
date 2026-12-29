@@ -5,11 +5,21 @@ import { Bell, CheckCheck } from "lucide-react";
 import { get, patch } from "../services/api/api";
 import { getSocket, joinUser, leaveUser } from "../services/socket";
 
-export function NotificationBell() {
+export function NotificationBell({ user: propUser }) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef(null);
+
+  const userId =
+    propUser?._id ||
+    (() => {
+      try {
+        return JSON.parse(localStorage.getItem("user"))?._id || null;
+      } catch {
+        return null;
+      }
+    })();
 
   // Unread Count
   const { data: countData } = useQuery({
@@ -30,7 +40,27 @@ export function NotificationBell() {
 
   const markReadMutation = useMutation({
     mutationFn: (id) => patch(`/notifications/${id}/read`),
-    onSuccess: () => {
+    onMutate: async (id) => {
+      await queryClient.cancelQueries({ queryKey: ["notifications-unread-count"] });
+      await queryClient.cancelQueries({ queryKey: ["notifications-list"] });
+
+      queryClient.setQueryData(["notifications-unread-count"], (old) => {
+        const currentCount = old?.data?.count ?? 0;
+        return {
+          ...old,
+          data: { ...old?.data, count: Math.max(0, currentCount - 1) },
+        };
+      });
+
+      queryClient.setQueryData(["notifications-list"], (old) => {
+        if (!old?.data) return old;
+        return {
+          ...old,
+          data: old.data.map((n) => (n._id === id ? { ...n, isRead: true } : n)),
+        };
+      });
+    },
+    onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ["notifications-unread-count"] });
       queryClient.invalidateQueries({ queryKey: ["notifications-list"] });
     },
@@ -38,7 +68,24 @@ export function NotificationBell() {
 
   const markAllReadMutation = useMutation({
     mutationFn: () => patch("/notifications/read-all"),
-    onSuccess: () => {
+    onMutate: async () => {
+      await queryClient.cancelQueries({ queryKey: ["notifications-unread-count"] });
+      await queryClient.cancelQueries({ queryKey: ["notifications-list"] });
+
+      queryClient.setQueryData(["notifications-unread-count"], (old) => ({
+        ...old,
+        data: { ...old?.data, count: 0 },
+      }));
+
+      queryClient.setQueryData(["notifications-list"], (old) => {
+        if (!old?.data) return old;
+        return {
+          ...old,
+          data: old.data.map((n) => ({ ...n, isRead: true })),
+        };
+      });
+    },
+    onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ["notifications-unread-count"] });
       queryClient.invalidateQueries({ queryKey: ["notifications-list"] });
     },
@@ -60,13 +107,6 @@ export function NotificationBell() {
 
   // Real-time notification updates via Socket.io
   useEffect(() => {
-    let userId = null;
-    try {
-      userId = JSON.parse(localStorage.getItem("user"))?._id;
-    } catch {
-      userId = null;
-    }
-
     if (!userId) return;
 
     const socket = getSocket();
@@ -83,7 +123,7 @@ export function NotificationBell() {
       leaveUser(userId);
       socket.off("notification:new", handleNewNotification);
     };
-  }, [queryClient]);
+  }, [userId, queryClient]);
 
   const handleNotificationClick = (notif) => {
     if (!notif.isRead) {
@@ -93,7 +133,10 @@ export function NotificationBell() {
     if (notif.link) {
       navigate(notif.link);
     } else if (notif.project) {
-      navigate(`/project/${notif.project}`);
+      const url = notif.card
+        ? `/project/${notif.project}?cardId=${notif.card}`
+        : `/project/${notif.project}`;
+      navigate(url);
     }
   };
 
