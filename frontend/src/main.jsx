@@ -17,9 +17,11 @@ const query = new QueryClient({
 });
 
 createRoot(document.getElementById('root')).render(
-  <BrowserRouter>
-    <QueryClientProvider client={query}>
-      <App />
-    </QueryClientProvider>
-  </BrowserRouter>
+  <StrictMode>
+    <BrowserRouter>
+      <QueryClientProvider client={query}>
+        <App />
+      </QueryClientProvider>
+    </BrowserRouter>
+  </StrictMode>
 )

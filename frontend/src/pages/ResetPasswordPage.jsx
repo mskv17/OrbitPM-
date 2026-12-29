@@ -14,8 +14,10 @@ export const ResetPasswordPage = () => {
   const token = searchParams.get("token");
   const navigate = useNavigate();
 
-  const [isVerifyingToken, setIsVerifyingToken] = useState(true);
-  const [tokenError, setTokenError] = useState("");
+  const [isVerifyingToken, setIsVerifyingToken] = useState(Boolean(token));
+  const [tokenError, setTokenError] = useState(
+    token ? "" : "Missing reset token. Please use the reset link sent to your email."
+  );
   const [message, setMessage] = useState({ type: "", text: "" });
 
   // 1. Verify token validity on page load
@@ -35,15 +37,10 @@ export const ResetPasswordPage = () => {
   });
 
   useEffect(() => {
-    if (!token) {
-      setIsVerifyingToken(false);
-      setTokenError("Missing reset token. Please use the reset link sent to your email.");
-      return;
+    if (token) {
+      verifyTokenMutation.mutate(token);
     }
-
-    setIsVerifyingToken(true);
-    verifyTokenMutation.mutate(token);
-  }, [token]);
+  }, [token, verifyTokenMutation]);
 
   // 2. Submit new password
   const resetPasswordMutation = useMutation({

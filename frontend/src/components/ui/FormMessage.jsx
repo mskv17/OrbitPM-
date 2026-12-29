@@ -1,5 +1,3 @@
-import React from "react";
-
 export const FormMessage = ({ message, text, type = "info", children }) => {
   const content = typeof message === "object" ? message?.text : message || text || children;
   const messageType = typeof message === "object" ? message?.type || type : type;

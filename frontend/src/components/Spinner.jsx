@@ -1,4 +1,3 @@
-import React from "react";
 import "./style/spinner.css";
 
 export default function Spinner({ label = "Loading", fullScreen = false, className = "" }) {

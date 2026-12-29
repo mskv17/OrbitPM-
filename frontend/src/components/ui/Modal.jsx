@@ -1,4 +1,3 @@
-import React from "react";
 import "../style/popups.css";
 import "../style/modal.css";
 

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Modal } from "../ui/Modal";
 import { ImageCropperModal } from "../ui/ImageCropperModal";
@@ -20,15 +20,18 @@ export const EditProfileModal = ({ isOpen, onClose, user = {}, onSave }) => {
   // Interactive 500x500 cropper states
   const [tempRawImageSrc, setTempRawImageSrc] = useState(null);
   const [isCropperOpen, setIsCropperOpen] = useState(false);
+  const [prevKey, setPrevKey] = useState("");
 
-  useEffect(() => {
+  const currentKey = `${user?._id || ""}_${isOpen}`;
+  if (currentKey !== prevKey) {
+    setPrevKey(currentKey);
     setName(user.name || "");
     setAvatarPreview(user.avathar || "");
     setSelectedFile(null);
     setTempRawImageSrc(null);
     setIsCropperOpen(false);
     setFeedback({ type: "", text: "" });
-  }, [user, isOpen]);
+  }
 
   const updateProfileMutation = useMutation({
     mutationFn: async ({ nameInput, fileToUpload }) => {

@@ -1,5 +1,3 @@
-import React from "react";
-
 export const Form = ({title="form title",footerText="Footer:do?",footerAction="go",footerOnAction,onSubmit,children}) => {
   return (
     <div className="text-center user-select-none p-2">
