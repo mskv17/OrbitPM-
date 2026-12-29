@@ -1,5 +1,5 @@
 import sendEmail from "./sendEmail.js";
-const client = process.env.CLIENT_URL || "http://localhost:4321";
+const client = process.env.FRONTEND_URL || "http://localhost:4321";
 const mode = process.env.NODE_ENV;
 
 
