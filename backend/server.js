@@ -1,5 +1,5 @@
 import http from "http";
-import { configDotenv } from "dotenv";
+// import { configDotenv } from "dotenv";
 import app from "./app.js";
 import connectDB from "./config/connectDb.js";
 import { connectRedis } from "./config/reddis.js";
@@ -7,7 +7,7 @@ import { protector } from "protector-shield";
 import { initSupabase } from "./config/supabase.js";
 import { initSocket } from "./config/socket.js";
 
-configDotenv();
+// configDotenv();
 const PORT = process.env.PORT;
 
 async function startServer() {
