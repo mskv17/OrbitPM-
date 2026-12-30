@@ -1,28 +1,13 @@
-import { useEffect, useRef } from "react";
-import { useMutation } from "@tanstack/react-query";
+import { useTokenVerification } from "../hooks/useTokenVerification";
 import { Link, useSearchParams } from "react-router-dom";
 import Spinner from "../components/Spinner";
-import { post } from "../services/api/api";
 import "./css/verifyEmail.css";
 
 export function VerifyEmail() {
   const [searchParams] = useSearchParams();
   const token = searchParams.get("token");
 
-  const verifyMutation = useMutation({
-    mutationFn: (verificationToken) =>
-      post("/auth/verify-email", { token: verificationToken }),
-  });
-
-  const { mutate } = verifyMutation;
-  const submittedToken = useRef(null);
-
-  useEffect(() => {
-    // Verification tokens are single-use, including when Strict Mode replays effects.
-    if (!token || submittedToken.current === token) return;
-    submittedToken.current = token;
-    mutate(token);
-  }, [token, mutate]);
+  const verifyMutation = useTokenVerification("/auth/verify-email", token);
 
   const isSuccess = verifyMutation.isSuccess;
   const message = isSuccess

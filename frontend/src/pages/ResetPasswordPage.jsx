@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useTokenVerification } from "../hooks/useTokenVerification";
+import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Form } from "../components/ui/Form";
@@ -14,35 +15,13 @@ export const ResetPasswordPage = () => {
   const token = searchParams.get("token");
   const navigate = useNavigate();
 
-  const [isVerifyingToken, setIsVerifyingToken] = useState(Boolean(token));
-  const [tokenError, setTokenError] = useState(
-    token ? "" : "Missing reset token. Please use the reset link sent to your email."
-  );
   const [message, setMessage] = useState({ type: "", text: "" });
+  const { isPending: isVerifyingToken, error } = useTokenVerification("/auth/verify-reset-token", token);
 
-  // 1. Verify token validity on page load
-  const verifyTokenMutation = useMutation({
-    mutationFn: async (resetToken) => {
-      const res = await post("/auth/verify-reset-token", { token: resetToken });
-      return res;
-    },
-    onSuccess: () => {
-      setIsVerifyingToken(false);
-      setTokenError("");
-    },
-    onError: (error) => {
-      setIsVerifyingToken(false);
-      setTokenError(error?.message || "Invalid or expired password reset link.");
-    },
-  });
+  const tokenError = !token
+    ? "Missing reset token. Please use the reset link sent to your email."
+    : error && (error.message || "Invalid or expired password reset link.");
 
-  useEffect(() => {
-    if (token) {
-      verifyTokenMutation.mutate(token);
-    }
-  }, [token, verifyTokenMutation]);
-
-  // 2. Submit new password
   const resetPasswordMutation = useMutation({
     mutationFn: async ({ token, password }) => {
       const res = await post("/auth/reset-password", { token, password });

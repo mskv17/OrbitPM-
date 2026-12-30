@@ -1,10 +1,11 @@
-import { useEffect, useState } from "react";
+import { useTokenVerification } from "../hooks/useTokenVerification";
+import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Mail, UserCheck, XCircle } from "lucide-react";
 import Spinner from "../components/Spinner";
 import FormMessage from "../components/ui/FormMessage";
-import { patch, post } from "../services/api/api";
+import { patch } from "../services/api/api";
 import { getInitials } from "../utils/getInitials";
 import RoleBadge from "../components/ui/RoleBadge";
 import { PageErrorState, PageLoadingState } from "../components/ui/PageStateCard";
@@ -17,16 +18,7 @@ export function AcceptInvitationPage() {
   const queryClient = useQueryClient();
   const [feedback, setFeedback] = useState({ type: "", text: "" });
 
-  const verifyMutation = useMutation({
-    mutationFn: (verificationToken) =>
-      post("/invites/verify-token", { token: verificationToken }),
-  });
-
-  useEffect(() => {
-    if (token) {
-      verifyMutation.mutate(token);
-    }
-  }, [token, verifyMutation]);
+  const verifyMutation = useTokenVerification("/invites/verify-token", token);
 
   const updateStatusMutation = useMutation({
     mutationFn: (status) => patch("/invites/update-status", { token, status }),
@@ -60,7 +52,7 @@ export function AcceptInvitationPage() {
   const organization = invitation?.organization;
   const invitedUser = invitation?.to;
 
-  if (!token || verifyMutation.isError || !invitation) {
+  if (!token || verifyMutation.error || !invitation) {
     return (
       <PageErrorState
         message={
