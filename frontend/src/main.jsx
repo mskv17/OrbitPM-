@@ -10,6 +10,10 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 const query = new QueryClient({
   defaultOptions: {
     queries: {
+      retry: (failureCount, error) => {
+        const status = error?.status ?? error?.response?.status;
+        return ![401, 403, 429].includes(status) && failureCount < 3;
+      },
       staleTime: 5 * 60 * 1000,
       refetchOnWindowFocus: false,
       refetchInterval: false,
