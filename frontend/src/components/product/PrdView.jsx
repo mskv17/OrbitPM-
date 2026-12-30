@@ -68,7 +68,7 @@ export function PrdView({ projectId, canEdit = true }) {
   };
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
+    <div className="project-documents">
       {/* View Header & Action Bar */}
       <div
         style={{
@@ -122,7 +122,7 @@ export function PrdView({ projectId, canEdit = true }) {
 
       {/* Filter & Search Bar */}
       <div style={{ display: "flex", gap: "12px", alignItems: "center", flexWrap: "wrap" }}>
-        <div style={{ position: "relative", flex: 1, minWidth: "220px" }}>
+        <div style={{ position: "relative", flex: 1, minWidth: "min(100%, 220px)" }}>
           <Search
             size={16}
             style={{ position: "absolute", left: "12px", top: "50%", transform: "translateY(-50%)", color: "#94a3b8" }}
@@ -217,6 +217,7 @@ export function PrdView({ projectId, canEdit = true }) {
             return (
               <div
                 key={doc._id}
+                className="spec-card"
                 onClick={() => setViewingDoc(doc)}
                 style={{
                   background: "#ffffff",
@@ -275,6 +276,8 @@ export function PrdView({ projectId, canEdit = true }) {
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "space-between",
+                    flexWrap: "wrap",
+                    gap: "10px",
                     borderTop: "1px solid #f1f5f9",
                     paddingTop: "12px",
                     marginTop: "8px",
@@ -307,7 +310,7 @@ export function PrdView({ projectId, canEdit = true }) {
                         {getInitials(author.name || "A")}
                       </span>
                     )}
-                    <span style={{ color: "#475569", fontWeight: "600" }}>{author.name || "Author"}</span>
+                    <span className="spec-author" title={author.name}>{author.name || "Author"}</span>
                   </div>
 
                   <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
@@ -371,18 +374,22 @@ export function PrdView({ projectId, canEdit = true }) {
             style={{
               background: "#ffffff",
               borderRadius: "16px",
-              width: "min(960px, 95vw)",
+              width: "min(960px, 100%)",
+              minWidth: 0,
               maxHeight: "88vh",
               display: "flex",
               flexDirection: "column",
-              overflow: "hidden",
+              overflowY: "auto",
               boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.25)",
             }}
             onClick={(e) => e.stopPropagation()}
           >
             <div
               style={{
-                padding: "20px 24px",
+                flexWrap: "wrap",
+                gap: "12px",
+                padding: "16px clamp(14px, 4vw, 24px)",
+                flexShrink: 0,
                 borderBottom: "1px solid #e2e8f0",
                 display: "flex",
                 justifyContent: "space-between",
@@ -446,7 +453,7 @@ export function PrdView({ projectId, canEdit = true }) {
               </div>
             </div>
 
-            <div style={{ padding: "24px", overflowY: "auto", fontSize: "0.94rem", lineHeight: "1.7", whiteSpace: "pre-wrap" }}>
+            <div style={{ padding: "clamp(14px, 4vw, 24px)", overflowY: "auto", fontSize: "0.94rem", lineHeight: "1.7", minHeight: "min(120px, 30dvh)", whiteSpace: "pre-wrap" }}>
               {viewingDoc.content || "Empty document."}
             </div>
           </div>

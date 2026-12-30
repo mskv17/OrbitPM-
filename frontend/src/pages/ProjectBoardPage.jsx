@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useRef } from "react";
 import { useParams, Link, useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -76,6 +76,10 @@ export function ProjectBoardPage() {
     enabled: Boolean(projectId),
   });
   const project = projectData?.data;
+  const activeTab = useRef(null);
+  useEffect(() => {
+    activeTab.current?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [tabParam, project?._id]);
 
   // 2. Fetch Boards for Project
   const { data: boardsData, isLoading: isBoardsLoading } = useQuery({
@@ -298,8 +302,10 @@ export function ProjectBoardPage() {
 
   const orgSlug = typeof project.organization === "object" ? project.organization.slug : null;
 
+  const isDocumentTab = tabParam === "prd" || tabParam === "frd";
+
   return (
-    <div className="kanban-page">
+    <div className={isDocumentTab ? "kanban-page document-tab" : "kanban-page"}>
       {/* Board Header */}
       <header className="kanban-header">
         <div className="kanban-header-left">
@@ -312,7 +318,7 @@ export function ProjectBoardPage() {
           </Link>
 
           <div className="kanban-project-info">
-            <h1 className="kanban-project-title">{project.name}</h1>
+            <h1 className="kanban-project-title" title={project.name}>{project.name}</h1>
             <span
               className={`project-card-status-badge project-status--${project.status || "active"}`}
             >
@@ -399,6 +405,7 @@ export function ProjectBoardPage() {
           return (
             <button
               key={tab.id}
+              ref={isActive ? activeTab : null}
               type="button"
               className={`project-hub-tab-btn ${isActive ? "active" : ""}`}
               onClick={() => handleTabChange(tab.id)}

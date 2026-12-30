@@ -574,3 +574,65 @@
   border-bottom-color: #2563eb;
 }
 
+/* PRD and FRD tabs */
+.document-tab .kanban-header-left,
+.document-tab .kanban-project-info {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.document-tab .kanban-back-btn,
+.document-tab .project-hub-tab-btn {
+  flex-shrink: 0;
+}
+
+.document-tab .kanban-project-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.project-documents {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+  max-width: 1280px;
+  margin-inline: auto;
+  padding: clamp(12px, 3vw, 24px);
+  overflow-wrap: anywhere;
+}
+
+.spec-card {
+  min-width: 0;
+}
+
+.spec-author {
+  color: #475569;
+  font-weight: 600;
+  max-width: 16ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .document-tab .kanban-header {
+    padding: 10px 12px;
+    gap: 10px;
+  }
+
+  .document-tab .kanban-header-left {
+    display: contents;
+  }
+
+  .document-tab .kanban-project-info {
+    order: 1;
+    width: 100%;
+  }
+
+  .document-tab .project-hub-tabs {
+    padding-inline: 12px;
+    gap: 14px;
+  }
+}

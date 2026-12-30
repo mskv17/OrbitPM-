@@ -173,13 +173,14 @@ export function DocumentEditorModal({
         style={{
           background: "#ffffff",
           borderRadius: "16px",
-          width: "min(1100px, 96vw)",
+          width: "min(1100px, 100%)",
+          minWidth: 0,
           maxHeight: "92vh",
           display: "flex",
           flexDirection: "column",
           boxShadow: "0 25px 60px -15px rgba(0, 0, 0, 0.3)",
           border: "1px solid #cbd5e1",
-          overflow: "hidden",
+          overflowY: "auto",
         }}
         onClick={(e) => e.stopPropagation()}
         role="dialog"
@@ -245,12 +246,13 @@ export function DocumentEditorModal({
         {/* Modal Form Scrollable Body */}
         <div
           style={{
-            padding: "20px 24px",
+            padding: "20px clamp(12px, 4vw, 24px)",
             overflowY: "auto",
             display: "flex",
             flexDirection: "column",
             gap: "16px",
-            flex: 1,
+            flex: "1 1 auto",
+            minHeight: "min(180px, 40dvh)",
             width: "100%",
             boxSizing: "border-box",
           }}
@@ -267,7 +269,7 @@ export function DocumentEditorModal({
               width: "100%",
             }}
           >
-            <div style={{ flex: "1 1 320px", display: "flex", flexDirection: "column", gap: "4px" }}>
+            <div style={{ flex: "1 1 320px", minWidth: 0, display: "flex", flexDirection: "column", gap: "4px" }}>
               <label style={{ fontSize: "0.78rem", fontWeight: "700", color: "#475569", textTransform: "uppercase" }}>
                 Document Title <span style={{ color: "#ef4444" }}>*</span>
               </label>
@@ -592,7 +594,7 @@ export function DocumentEditorModal({
                 style={{
                   width: "100%",
                   boxSizing: "border-box",
-                  minHeight: "440px",
+                  minHeight: "min(440px, 50dvh)",
                   maxHeight: "56vh",
                   overflowY: "auto",
                   padding: "20px 24px",
@@ -636,7 +638,9 @@ export function DocumentEditorModal({
         {/* Footer Bar */}
         <div
           style={{
-            padding: "14px 24px",
+            padding: "14px clamp(12px, 4vw, 24px)",
+            flexWrap: "wrap",
+            gap: "8px",
             borderTop: "1px solid #e2e8f0",
             display: "flex",
             alignItems: "center",
