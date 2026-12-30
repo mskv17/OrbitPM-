@@ -406,7 +406,7 @@
 }
 
 /* Project Cards Inside Column */
-.project-card {
+.home-project-card {
   position: relative;
   background: #ffffff;
   border: 1px solid #e2e8f0;
@@ -416,7 +416,7 @@
   transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
 }
 
-.project-card:hover {
+.home-project-card:hover {
   border-color: #bfdbfe;
   box-shadow: 0 8px 20px rgba(37, 99, 235, 0.08);
 }

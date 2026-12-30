@@ -392,36 +392,6 @@
   font-family: monospace;
 }
 
-.project-card-status-badge {
-  font-size: 0.72rem;
-  font-weight: 600;
-  padding: 3px 8px;
-  border-radius: 9999px;
-  text-transform: capitalize;
-  letter-spacing: 0.02em;
-  white-space: nowrap;
-}
-
-.project-status--active {
-  background: #dcfce7;
-  color: #15803d;
-}
-
-.project-status--completed {
-  background: #ede9fe;
-  color: #6d28d9;
-}
-
-.project-status--on-hold {
-  background: #fef3c7;
-  color: #b45309;
-}
-
-.project-status--archived {
-  background: #f1f5f9;
-  color: #64748b;
-}
-
 .project-card-desc {
   font-size: 0.85rem;
   color: #475569;

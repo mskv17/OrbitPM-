@@ -210,7 +210,7 @@ export function FrdView({ projectId, canEdit = true }) {
           )}
         </div>
       ) : (
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(320px, 1fr))", gap: "16px" }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 320px), 1fr))", gap: "16px" }}>
           {filteredDocs.map((doc) => {
             const statusConfig = STATUS_BADGES[doc.status] || STATUS_BADGES.draft;
             const author = typeof doc.author === "object" ? doc.author : {};

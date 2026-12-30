@@ -209,7 +209,7 @@ export function WireframeModal({
             <label style={{ fontSize: "0.82rem", fontWeight: "600", color: "#475569", marginBottom: "8px", display: "block" }}>
               Creation Method
             </label>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "8px" }}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 112px), 1fr))", gap: "8px" }}>
               <button
                 type="button"
                 onClick={() => setType("scratch")}
@@ -310,7 +310,7 @@ export function WireframeModal({
             <label style={{ fontSize: "0.82rem", fontWeight: "600", color: "#475569", marginBottom: "8px", display: "block" }}>
               Device Frame
             </label>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: "8px" }}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 112px), 1fr))", gap: "8px" }}>
               {DEVICE_OPTIONS.map((dev) => {
                 const Icon = dev.icon;
                 const isSelected = deviceType === dev.value;
@@ -487,7 +487,7 @@ export function WireframeModal({
           )}
 
           {/* Version & Status */}
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "14px" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 200px), 1fr))", gap: "14px" }}>
             <div>
               <label style={{ fontSize: "0.82rem", fontWeight: "600", color: "#475569", marginBottom: "6px", display: "block" }}>
                 Version

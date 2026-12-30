@@ -205,7 +205,7 @@ export const Home = ({
                 <span className="column-badge badge-todo">2</span>
               </div>
               <div className="column-cards">
-                <div className="project-card card-todo-1">
+                <div className="home-project-card card-todo-1">
                   <div className="card-tags">
                     <span className="tag tag-blue">Backend</span>
                     <span className="priority-badge priority-high">High</span>
@@ -217,7 +217,7 @@ export const Home = ({
                   </div>
                 </div>
 
-                <div className="project-card card-todo-2 card-animated-todo">
+                <div className="home-project-card card-todo-2 card-animated-todo">
                   <div className="card-tags">
                     <span className="tag tag-cyan">API</span>
                   </div>
@@ -241,7 +241,7 @@ export const Home = ({
               </div>
               <div className="column-cards">
                 {/* Animated Moving Card (Glides from IN PROGRESS -> DONE) */}
-                <div className="project-card card-animated-moving">
+                <div className="home-project-card card-animated-moving">
                   <div className="card-tags">
                     <span className="tag tag-purple">Frontend</span>
                     <span className="card-status-badge anim-status-badge">Deploying</span>
@@ -265,7 +265,7 @@ export const Home = ({
                 <span className="column-badge badge-done">1</span>
               </div>
               <div className="column-cards">
-                <div className="project-card card-done-static">
+                <div className="home-project-card card-done-static">
                   <div className="card-tags">
                     <span className="tag tag-green">Release</span>
                     <span className="completed-tag">✓ Done</span>

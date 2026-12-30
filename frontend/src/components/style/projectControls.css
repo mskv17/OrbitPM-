@@ -1,0 +1,75 @@
+.org-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  text-decoration: none;
+}
+
+.org-btn--primary {
+  color: #ffffff;
+  background: var(--primary, #2563eb);
+}
+
+.org-btn--primary:hover {
+  background: #1d4ed8;
+}
+
+.org-btn--secondary {
+  color: #475569;
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+}
+
+.org-btn--secondary:hover {
+  color: #1e293b;
+  background: #e2e8f0;
+}
+
+.org-btn--danger {
+  color: #dc2626;
+  background: #fef2f2;
+  border-color: #fecaca;
+}
+
+.org-btn--danger:hover {
+  color: #ffffff;
+  background: #dc2626;
+  border-color: #dc2626;
+}
+
+.project-card-status-badge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 9999px;
+  text-transform: capitalize;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.project-status--active {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.project-status--completed {
+  background: #ede9fe;
+  color: #6d28d9;
+}
+
+.project-status--on-hold {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.project-status--archived {
+  background: #f1f5f9;
+  color: #64748b;
+}

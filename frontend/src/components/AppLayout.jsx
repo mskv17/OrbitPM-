@@ -176,7 +176,7 @@ export default function AppLayout({ children }) {
 
 
         {user ? (
-          <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+          <div className="app-header-tools">
             <button
               type="button"
               onClick={() => setIsSearchOpen(true)}

@@ -268,7 +268,7 @@ export function WireframesView({ projectId, canEdit = true }) {
         <div
           style={{
             display: "grid",
-            gridTemplateColumns: "repeat(auto-fill, minmax(320px, 1fr))",
+            gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 320px), 1fr))",
             gap: "20px",
           }}
         >
@@ -413,7 +413,7 @@ export function WireframesView({ projectId, canEdit = true }) {
                       <div style={{ flex: 1, border: "1.5px dashed #93c5fd", borderRadius: "8px", padding: "10px", display: "flex", flexDirection: "column", gap: "6px", background: "#ffffff" }}>
                         <div style={{ height: "10px", width: "70%", background: "#e2e8f0", borderRadius: "4px" }} />
                         <div style={{ height: "8px", width: "45%", background: "#f1f5f9", borderRadius: "4px" }} />
-                        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "6px", marginTop: "auto" }}>
+                        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 200px), 1fr))", gap: "6px", marginTop: "auto" }}>
                           <div style={{ height: "34px", background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: "6px" }} />
                           <div style={{ height: "34px", background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: "6px" }} />
                         </div>

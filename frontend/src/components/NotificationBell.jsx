@@ -186,12 +186,8 @@ export function NotificationBell({ user: propUser }) {
 
       {isOpen && (
         <div
+          className="app-notification-panel"
           style={{
-            position: "absolute",
-            right: 0,
-            top: "42px",
-            width: "320px",
-            maxHeight: "420px",
             background: "#ffffff",
             borderRadius: "14px",
             border: "1px solid #e2e8f0",

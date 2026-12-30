@@ -89,7 +89,6 @@ export const DashboardPage = () => {
             <button
               type="button"
               className="org-btn org-btn--primary"
-              style={{ background: "#2563eb", borderColor: "#2563eb" }}
               onClick={() => handleOpenCreateProject()}
             >
               <Plus size={16} />
@@ -99,7 +98,6 @@ export const DashboardPage = () => {
             <button
               type="button"
               className="org-btn org-btn--primary"
-              style={{ background: "#2563eb", borderColor: "#2563eb" }}
               onClick={() => setIsCreateOrgOpen(true)}
             >
               <Plus size={16} />
@@ -169,7 +167,7 @@ export const DashboardPage = () => {
       {/* Organization Switcher Bar */}
       {organizations.length > 0 && (
         <div className="dashboard-switcher-bar">
-          <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+          <div className="dashboard-org-switcher">
             <span style={{ fontSize: "0.85rem", fontWeight: "700", color: "#475569" }}>
               YOUR ORGANIZATIONS:
             </span>
@@ -199,7 +197,6 @@ export const DashboardPage = () => {
           <button
             type="button"
             className="org-btn org-btn--secondary"
-            style={{ padding: "6px 12px", fontSize: "0.8rem", whiteSpace: "nowrap" }}
             onClick={() => setIsCreateOrgOpen(true)}
           >
             <Plus size={14} />
@@ -221,7 +218,6 @@ export const DashboardPage = () => {
             <button
               type="button"
               className="org-btn org-btn--primary"
-              style={{ fontSize: "0.82rem", padding: "6px 14px" }}
               onClick={() => handleOpenCreateProject()}
             >
               <Plus size={14} />
